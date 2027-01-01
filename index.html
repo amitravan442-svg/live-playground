@@ -1,0 +1,2011 @@
+<!DOCTYPE html>
+<html lang="hi" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Live HTML/CSS/JS Playground — VS Code Style</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #0b1120;
+      --border: #334155;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --danger: #f87171;
+      --warn: #fbbf24;
+      --chip-bg: #1e293b;
+      --chip-hover: #334155;
+      --popup-bg: #1e293b;
+      --popup-active: #0284c7;
+      --gutter-bg: #0b1222;
+      --gutter-text: #64748b;
+      --preview-bg: #ffffff;
+      /* Syntax Dark */
+      --tok-tag: #f472b6;
+      --tok-attr: #93c5fd;
+      --tok-str: #86efac;
+      --tok-com: #64748b;
+      --tok-sel: #facc15;
+      --tok-prop: #7dd3fc;
+      --tok-val: #fca5a5;
+      --tok-num: #fdba74;
+      --tok-kw: #c084fc;
+      --tok-fn: #60a5fa;
+      --tok-punc: #94a3b8;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #16a34a;
+      --danger: #dc2626;
+      --warn: #d97706;
+      --chip-bg: #f1f5f9;
+      --chip-hover: #e2e8f0;
+      --popup-bg: #ffffff;
+      --popup-active: #0284c7;
+      --gutter-bg: #f1f5f9;
+      --gutter-text: #94a3b8;
+      --preview-bg: #ffffff;
+      /* Syntax Light */
+      --tok-tag: #be123c;
+      --tok-attr: #0369a1;
+      --tok-str: #15803d;
+      --tok-com: #94a3b8;
+      --tok-sel: #7c3aed;
+      --tok-prop: #0284c7;
+      --tok-val: #b91c1c;
+      --tok-num: #c2410c;
+      --tok-kw: #7e22ce;
+      --tok-fn: #1d4ed8;
+      --tok-punc: #64748b;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+      width: 100%;
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .topbar::-webkit-scrollbar { display: none; }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-2);
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      padding: 2px 7px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-2);
+      animation: pulse 1.6s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn, .select-preset {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s;
+      font-family: inherit;
+    }
+    .btn:hover, .select-preset:hover { border-color: var(--accent); }
+    .btn.primary {
+      background: var(--accent);
+      color: #0b1120;
+      border-color: transparent;
+    }
+    .btn.active-toggle {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .btn.danger:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    /* Try Chips Bar */
+    .chips-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex-shrink: 0;
+    }
+    .chips-bar::-webkit-scrollbar { display: none; }
+
+    .chips-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+      margin-right: 2px;
+    }
+
+    .chip {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--chip-bg);
+      color: var(--text);
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      padding: 4px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.1s, border-color 0.15s, background 0.15s;
+    }
+    .chip:hover { border-color: var(--accent); background: var(--chip-hover); }
+    .chip:active { transform: scale(0.95); }
+
+    .tip-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 12px;
+      background: rgba(56, 189, 248, 0.14);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.35);
+      font-size: 12px;
+      color: var(--text);
+      flex-shrink: 0;
+    }
+    .tip-banner.show { display: flex; }
+    .tip-close {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 14px;
+      padding: 0 4px;
+    }
+
+    /* Main Workspace */
+    .workspace {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      width: 100%;
+    }
+
+    /* Stacked (Portrait default) vs Split */
+    .workspace.stacked { flex-direction: column; }
+    .workspace.split { flex-direction: row; }
+
+    .pane {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .workspace.stacked .editor-pane { flex: 1.15; border-bottom: 2px solid var(--border); }
+    .workspace.stacked .preview-pane { flex: 0.95; }
+
+    .workspace.split .editor-pane { flex: 1.05; border-right: 2px solid var(--border); }
+    .workspace.split .preview-pane { flex: 0.95; }
+
+    /* Editor Tabs */
+    .tabbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      padding-right: 8px;
+    }
+
+    .tabs {
+      display: flex;
+      align-items: stretch;
+    }
+
+    .tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .tab.active {
+      color: var(--text);
+      background: var(--surface-2);
+      border-bottom-color: var(--accent);
+    }
+
+    .tab-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .dot-html { background: #f97316; }
+    .dot-css { background: #3b82f6; }
+    .dot-js { background: #eab308; }
+
+    .tab-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .suggest-btn {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    /* Code Editor Box */
+    .editor-shell {
+      position: relative;
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+
+    .gutter {
+      width: 38px;
+      background: var(--gutter-bg);
+      color: var(--gutter-text);
+      border-right: 1px solid var(--border);
+      padding: 12px 6px 12px 0;
+      text-align: right;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 13px;
+      line-height: 1.55;
+      overflow: hidden;
+      user-select: none;
+      flex-shrink: 0;
+      white-space: pre;
+    }
+
+    .code-area {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    #highlight, #code-input {
+      position: absolute;
+      inset: 0;
+      margin: 0;
+      padding: 12px;
+      border: 0;
+      width: 100%;
+      height: 100%;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 13px;
+      line-height: 1.55;
+      letter-spacing: 0;
+      tab-size: 2;
+      white-space: pre;
+      word-wrap: normal;
+      overflow-wrap: normal;
+      overflow: auto;
+      box-sizing: border-box;
+    }
+
+    #highlight {
+      pointer-events: none;
+      color: var(--text);
+      background: transparent;
+      z-index: 1;
+    }
+
+    #code-input {
+      z-index: 2;
+      color: transparent;
+      caret-color: var(--accent);
+      background: transparent;
+      resize: none;
+      outline: none;
+      -webkit-text-fill-color: transparent;
+    }
+
+    #code-input::selection {
+      background: rgba(56, 189, 248, 0.3);
+      color: transparent;
+    }
+
+    /* Syntax Token Colors */
+    .tok-tag { color: var(--tok-tag); }
+    .tok-attr { color: var(--tok-attr); }
+    .tok-str { color: var(--tok-str); }
+    .tok-com { color: var(--tok-com); font-style: italic; }
+    .tok-sel { color: var(--tok-sel); }
+    .tok-prop { color: var(--tok-prop); }
+    .tok-val { color: var(--tok-val); }
+    .tok-num { color: var(--tok-num); }
+    .tok-kw { color: var(--tok-kw); font-weight: 600; }
+    .tok-fn { color: var(--tok-fn); }
+    .tok-punc { color: var(--tok-punc); }
+
+    /* Desktop Floating IntelliSense Popup */
+    .suggest-popup {
+      position: absolute;
+      z-index: 30;
+      display: none;
+      flex-direction: column;
+      width: min(360px, calc(100% - 16px));
+      max-height: 220px;
+      overflow-y: auto;
+      background: var(--popup-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      padding: 4px;
+    }
+    .suggest-popup.open { display: flex; }
+
+    .suggest-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 12px;
+      color: var(--text);
+    }
+    .suggest-item.active, .suggest-item:hover {
+      background: var(--popup-active);
+      color: #ffffff;
+    }
+    .suggest-item.active .s-desc,
+    .suggest-item:hover .s-desc {
+      color: rgba(255, 255, 255, 0.9);
+    }
+    .suggest-item.active .s-match,
+    .suggest-item:hover .s-match {
+      color: #fef08a;
+    }
+
+    .s-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 600;
+    }
+
+    .s-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 4px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 800;
+      font-family: system-ui, sans-serif;
+      text-transform: uppercase;
+      flex-shrink: 0;
+      background: rgba(148, 163, 184, 0.22);
+      color: var(--accent);
+    }
+    .s-badge.tag { background: rgba(244, 114, 182, 0.22); color: #f472b6; }
+    .s-badge.prop { background: rgba(56, 189, 248, 0.22); color: #38bdf8; }
+    .s-badge.val { background: rgba(134, 239, 172, 0.22); color: #4ade80; }
+    .s-badge.attr { background: rgba(250, 204, 21, 0.22); color: #facc15; }
+    .s-badge.kw { background: rgba(192, 132, 252, 0.22); color: #c084fc; }
+    .s-badge.fn { background: rgba(96, 165, 250, 0.22); color: #60a5fa; }
+    .s-badge.snip { background: rgba(251, 146, 60, 0.22); color: #fb923c; }
+
+    .s-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      flex-shrink: 0;
+    }
+
+    .s-match { color: var(--accent); }
+    .s-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .s-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 145px;
+      text-align: right;
+    }
+
+    /* Mobile Quick-Suggestion Pill Bar */
+    .mobile-suggest-bar {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex-shrink: 0;
+    }
+    .mobile-suggest-bar::-webkit-scrollbar { display: none; }
+    .mobile-suggest-bar.open { display: flex; }
+
+    .m-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .m-pill:active { background: var(--popup-active); color: #fff; }
+    .m-pill .m-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 700;
+    }
+    .m-pill .m-hi {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Preview & Console Pane */
+    .preview-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 12px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .preview-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      background: var(--preview-bg);
+    }
+
+    #preview-frame {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: #ffffff;
+    }
+
+    .console-strip {
+      display: flex;
+      flex-direction: column;
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      max-height: 125px;
+      flex-shrink: 0;
+    }
+    .console-strip.collapsed .console-body { display: none; }
+
+    .console-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 10px;
+      background: var(--surface);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .console-count {
+      background: rgba(56, 189, 248, 0.2);
+      color: var(--accent);
+      border-radius: 999px;
+      padding: 1px 6px;
+      font-size: 10px;
+      margin-left: 6px;
+    }
+
+    .console-body {
+      padding: 6px 10px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .log-line {
+      padding: 2px 0;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.16);
+      word-break: break-word;
+    }
+    .log-line.warn { color: var(--warn); }
+    .log-line.error { color: var(--danger); }
+    .log-empty { color: var(--text-muted); font-style: italic; font-size: 11px; }
+
+    /* Small status hint footer on desktop */
+    .statusbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 3px 10px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 768px) {
+      .mobile-suggest-bar.open { display: none; }
+    }
+    @media (max-width: 767px) {
+      .suggest-popup.open { display: none; }
+      .statusbar .hide-sm { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand">
+        <span>⚡ Live Playground</span>
+        <span class="live-badge"><span class="live-dot"></span>LIVE</span>
+      </div>
+      <div class="controls">
+        <select id="preset-select" class="select-preset" title="Presets">
+          <option value="button">Preset: Button</option>
+          <option value="card">Preset: Glass Card</option>
+          <option value="counter">Preset: Counter JS</option>
+          <option value="colors">Preset: Color Flipper</option>
+        </select>
+        <button id="auto-btn" class="btn active-toggle" title="Auto Suggestions">Auto: ON</button>
+        <button id="layout-btn" class="btn" title="Split / Stack Layout">Split</button>
+        <button id="theme-btn" class="btn" title="Theme Toggle">🌙</button>
+        <button id="reset-btn" class="btn danger" title="Reset Code">Reset</button>
+        <button id="download-btn" class="btn primary" title="Download Standalone HTML">Download</button>
+      </div>
+    </header>
+
+    <!-- Try CSS Properties Chips -->
+    <div class="chips-bar" id="chips-bar">
+      <span class="chips-label">नई प्रॉपर्टीज़ ट्राई करें:</span>
+      <button class="chip" data-chip="transition">transition</button>
+      <button class="chip" data-chip="shadow">box-shadow</button>
+      <button class="chip" data-chip="pill">border-radius: 50px</button>
+      <button class="chip" data-chip="scale">hover scale</button>
+      <button class="chip" data-chip="gradient">linear-gradient</button>
+      <button class="chip" data-chip="spacing">letter-spacing</button>
+      <button class="chip" data-chip="textshadow">text-shadow</button>
+      <button class="chip" data-chip="active">button:active</button>
+      <button class="chip" data-chip="outline">border + outline</button>
+    </div>
+
+    <div class="tip-banner" id="tip-banner">
+      <span id="tip-text"></span>
+      <button class="tip-close" id="tip-close" aria-label="Close">✕</button>
+    </div>
+
+    <!-- Main Workspace -->
+    <main class="workspace stacked" id="workspace">
+      <!-- Editor Pane -->
+      <section class="pane editor-pane">
+        <div class="tabbar">
+          <div class="tabs">
+            <button class="tab" data-tab="html"><span class="tab-dot dot-html"></span>HTML</button>
+            <button class="tab active" data-tab="css"><span class="tab-dot dot-css"></span>CSS</button>
+            <button class="tab" data-tab="js"><span class="tab-dot dot-js"></span>JS</button>
+          </div>
+          <div class="tab-actions">
+            <button id="suggest-trigger" class="btn suggest-btn">✨ Suggest</button>
+          </div>
+        </div>
+
+        <div class="editor-shell">
+          <div class="gutter" id="gutter">1</div>
+          <div class="code-area" id="code-area">
+            <pre id="highlight" aria-hidden="true"><code id="hl-code"></code></pre>
+            <textarea
+              id="code-input"
+              spellcheck="false"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              placeholder="Yahan code likho..."
+            ></textarea>
+            <div class="suggest-popup" id="suggest-popup" role="listbox"></div>
+          </div>
+        </div>
+
+        <!-- Mobile Quick-Suggestion Pill Bar -->
+        <div class="mobile-suggest-bar" id="mobile-suggest-bar"></div>
+      </section>
+
+      <!-- Preview Pane -->
+      <section class="pane preview-pane">
+        <div class="preview-header">
+          <span>Output Preview</span>
+          <button id="refresh-btn" class="btn" style="padding:3px 8px;font-size:11px;">↻ Run</button>
+        </div>
+        <div class="preview-wrap">
+          <iframe id="preview-frame" title="Live Output" sandbox="allow-scripts allow-modals allow-forms"></iframe>
+        </div>
+        <div class="console-strip collapsed" id="console-strip">
+          <div class="console-head" id="console-toggle">
+            <span>Console <span class="console-count" id="console-count">0</span></span>
+            <span>
+              <button id="console-clear" class="btn" style="padding:1px 6px;font-size:10px;margin-right:6px;">Clear</button>
+              <span id="console-arrow">▲</span>
+            </span>
+          </div>
+          <div class="console-body" id="console-body">
+            <div class="log-empty">JS ka console.log() yahan dikhega.</div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="statusbar">
+      <span id="cursor-info">Ln 1, Col 1</span>
+      <span class="hide-sm">Ctrl+Space: Suggestions • Tab/Enter: Accept • Esc: Close</span>
+      <span id="save-status">Saved locally</span>
+    </footer>
+  </div>
+
+  <script>
+    /* =========================
+       1. Presets Data
+    ========================= */
+    const PRESETS = {
+      button: {
+        html: `<div class="wrap">\n  <button id="btn">Button</button>\n</div>`,
+        css: `body {\n  display: grid;\n  place-items: center;\n  min-height: 90vh;\n  margin: 0;\n  font-family: system-ui, sans-serif;\n}\n\nbutton {\n  background: red;\n  color: white;\n  border: none;\n  padding: 5px 20px;\n  border-radius: 5px;\n  font-size: 16px;\n  cursor: pointer;\n}\n\nbutton:hover {\n  background: black;\n}\n\nbutton:active {\n  background: darkred;\n}`,
+        js: `const btn = document.getElementById("btn");\n\nbtn.addEventListener("click", () => {\n  console.log("Button dabaya gaya!");\n});`
+      },
+      card: {
+        html: `<div class="card">\n  <div class="avatar">A</div>\n  <h2>Amit Kumar</h2>\n  <p>Full Stack Student • 2027</p>\n  <button id="follow">Follow</button>\n</div>`,
+        css: `body {\n  display: grid;\n  place-items: center;\n  min-height: 90vh;\n  margin: 0;\n  background: linear-gradient(135deg, #0f172a, #1d4ed8);\n  font-family: system-ui, sans-serif;\n}\n\n.card {\n  width: 240px;\n  padding: 24px;\n  border-radius: 18px;\n  background: rgba(255, 255, 255, 0.14);\n  backdrop-filter: blur(12px);\n  border: 1px solid rgba(255, 255, 255, 0.25);\n  text-align: center;\n  color: white;\n  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);\n}\n\n.avatar {\n  width: 58px;\n  height: 58px;\n  margin: 0 auto 12px;\n  border-radius: 50%;\n  display: grid;\n  place-items: center;\n  font-size: 24px;\n  font-weight: 800;\n  background: linear-gradient(135deg, #38bdf8, #818cf8);\n}\n\nh2 { margin: 0 0 4px; font-size: 20px; }\np { margin: 0 0 16px; font-size: 13px; opacity: 0.85; }\n\nbutton {\n  background: #38bdf8;\n  color: #0f172a;\n  border: none;\n  padding: 9px 22px;\n  border-radius: 999px;\n  font-weight: 700;\n  cursor: pointer;\n  transition: 0.25s;\n}\nbutton:hover { transform: scale(1.06); }`,
+        js: `const f = document.getElementById("follow");\nlet following = false;\n\nf.addEventListener("click", () => {\n  following = !following;\n  f.textContent = following ? "Following ✓" : "Follow";\n  f.style.background = following ? "#22c55e" : "#38bdf8";\n  console.log("Status:", f.textContent);\n});`
+      },
+      counter: {
+        html: `<div class="box">\n  <h1 id="count">0</h1>\n  <div class="row">\n    <button id="minus">−</button>\n    <button id="reset">Reset</button>\n    <button id="plus">+</button>\n  </div>\n</div>`,
+        css: `body {\n  display: grid;\n  place-items: center;\n  min-height: 90vh;\n  margin: 0;\n  background: #0f172a;\n  color: white;\n  font-family: system-ui, sans-serif;\n}\n.box { text-align: center; }\nh1 { font-size: 64px; margin: 0 0 16px; color: #38bdf8; }\n.row { display: flex; gap: 10px; justify-content: center; }\nbutton {\n  padding: 10px 20px;\n  border-radius: 10px;\n  border: none;\n  font-size: 18px;\n  font-weight: 700;\n  cursor: pointer;\n  background: #1e293b;\n  color: white;\n  transition: 0.2s;\n}\nbutton:active { transform: scale(0.94); }\n#plus { background: #22c55e; color: #052e16; }\n#minus { background: #f87171; color: #450a0a; }`,
+        js: `let count = 0;\nconst num = document.getElementById("count");\n\nfunction update() {\n  num.textContent = count;\n  console.log("Count =", count);\n}\n\ndocument.getElementById("plus").onclick = () => { count++; update(); };\ndocument.getElementById("minus").onclick = () => { count--; update(); };\ndocument.getElementById("reset").onclick = () => { count = 0; update(); };`
+      },
+      colors: {
+        html: `<div class="panel">\n  <p id="label">#0f172a</p>\n  <button id="go">Change Color</button>\n</div>`,
+        css: `body {\n  display: grid;\n  place-items: center;\n  min-height: 90vh;\n  margin: 0;\n  background: #0f172a;\n  transition: background 0.5s ease;\n  font-family: system-ui, sans-serif;\n}\n.panel {\n  text-align: center;\n  background: rgba(255,255,255,0.92);\n  padding: 20px 28px;\n  border-radius: 14px;\n  box-shadow: 0 12px 30px rgba(0,0,0,0.28);\n}\n#label { font-family: monospace; font-size: 20px; font-weight: 700; margin: 0 0 12px; color: #0f172a; }\nbutton {\n  background: #0f172a;\n  color: white;\n  border: none;\n  padding: 10px 20px;\n  border-radius: 8px;\n  font-weight: 600;\n  cursor: pointer;\n}`,
+        js: `const colors = ["#ef4444", "#f97316", "#eab308", "#22c55e", "#06b6d4", "#3b82f6", "#8b5cf6", "#ec4899"];\nconst btn = document.getElementById("go");\nconst label = document.getElementById("label");\n\nbtn.addEventListener("click", () => {\n  const pick = colors[Math.floor(Math.random() * colors.length)];\n  document.body.style.background = pick;\n  label.textContent = pick;\n  console.log("Naya color:", pick);\n});`
+      }
+    };
+
+    const TRY_CHIPS = {
+      transition: {
+        selector: "button",
+        line: "transition: 0.3s ease;",
+        tip: "transition: 0.3s ease; — Color, size ya border jhatke se nahi, balki smooth animation ke saath badalte hain."
+      },
+      shadow: {
+        selector: "button",
+        line: "box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);",
+        tip: "box-shadow — Element ke neeche asli jaisi parchhai (shadow) banata hai taaki wo 3D lage."
+      },
+      pill: {
+        selector: "button",
+        line: "border-radius: 50px;",
+        tip: "border-radius: 50px; — Button ke konon ko gol karke pill/capsule jaisa bana deta hai."
+      },
+      scale: {
+        selector: "button:hover",
+        line: "transform: scale(1.12);",
+        tip: "transform: scale(1.12); — Hover ya mouse le jaane par button 12% bada hokar ubharta hai."
+      },
+      gradient: {
+        selector: "button",
+        line: "background: linear-gradient(135deg, #ff416c, #ff4b2b);",
+        tip: "linear-gradient — Ek plain rang ki jagah do ya zyada rangon ka smooth mix lagata hai."
+      },
+      spacing: {
+        selector: "button",
+        line: "letter-spacing: 2px;",
+        tip: "letter-spacing — Aksharon ke beech ki doori badhata hai, button premium lagta hai."
+      },
+      textshadow: {
+        selector: "button",
+        line: "text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);",
+        tip: "text-shadow — Seedhe text ke peeche halki parchhai daalta hai."
+      },
+      active: {
+        selector: "button:active",
+        line: "transform: scale(0.94);",
+        tip: "button:active — Phone par ungli se dabate hi button andar dabta hua feel hota hai!"
+      },
+      outline: {
+        selector: "button",
+        line: "border: 2px solid #0f172a;",
+        tip: "border: 2px solid — Element ke chaaron taraf pakki outline/border kheenchta hai."
+      }
+    };
+
+    /* =========================
+       2. IntelliSense Dictionaries
+    ========================= */
+    const HTML_TAGS = [
+      ["!", "snip", "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>Document</title>\n</head>\n<body>\n  \n</body>\n</html>", "Poora HTML5 structure"],
+      ["div", "tag", "<div></div>", "General container box"],
+      ["span", "tag", "<span></span>", "Inline text wrapper"],
+      ["p", "tag", "<p></p>", "Paragraph likhne ke liye"],
+      ["h1", "tag", "<h1></h1>", "Sabse badi heading"],
+      ["h2", "tag", "<h2></h2>", "Dusri badi heading"],
+      ["h3", "tag", "<h3></h3>", "Chhoti sub-heading"],
+      ["button", "tag", "<button></button>", "Clickable button"],
+      ["a", "tag", "<a href=\"#\"></a>", "Clickable link"],
+      ["img", "tag", "<img src=\"\" alt=\"\" />", "Photo lagane ke liye"],
+      ["input", "tag", "<input type=\"text\" placeholder=\"\" />", "User input box"],
+      ["textarea", "tag", "<textarea rows=\"3\"></textarea>", "Bada text box"],
+      ["label", "tag", "<label></label>", "Input ka naam"],
+      ["form", "tag", "<form></form>", "Form wrapper"],
+      ["select", "tag", "<select></select>", "Dropdown menu"],
+      ["option", "tag", "<option value=\"\"></option>", "Dropdown ka option"],
+      ["ul", "tag", "<ul>\n  <li></li>\n</ul>", "Bullet list"],
+      ["ol", "tag", "<ol>\n  <li></li>\n</ol>", "Numbered list"],
+      ["li", "tag", "<li></li>", "List item"],
+      ["header", "tag", "<header></header>", "Top header section"],
+      ["nav", "tag", "<nav></nav>", "Navigation bar"],
+      ["main", "tag", "<main></main>", "Main content hissa"],
+      ["section", "tag", "<section></section>", "Page ka alag bhag"],
+      ["article", "tag", "<article></article>", "Card/blog content"],
+      ["footer", "tag", "<footer></footer>", "Neeche ka footer"],
+      ["table", "tag", "<table>\n  <tr><th></th></tr>\n  <tr><td></td></tr>\n</table>", "Data table"],
+      ["br", "tag", "<br />", "Nayi line todna"],
+      ["hr", "tag", "<hr />", "Horizontal line"],
+      ["strong", "tag", "<strong></strong>", "Bold important text"],
+      ["em", "tag", "<em></em>", "Italic text"],
+      ["code", "tag", "<code></code>", "Inline code dikhao"],
+      ["video", "tag", "<video controls src=\"\"></video>", "Video player"],
+      ["audio", "tag", "<audio controls src=\"\"></audio>", "Audio player"],
+      ["canvas", "tag", "<canvas width=\"300\" height=\"200\"></canvas>", "Drawing area"]
+    ];
+
+    const HTML_ATTRS = [
+      ["class", "attr", 'class=""', "CSS class name lagao"],
+      ["id", "attr", 'id=""', "Unique element ID"],
+      ["style", "attr", 'style=""', "Inline CSS likho"],
+      ["type", "attr", 'type=""', "Input/button ka prakar"],
+      ["placeholder", "attr", 'placeholder=""', "Input mein halka hint"],
+      ["value", "attr", 'value=""', "Default value set karo"],
+      ["href", "attr", 'href=""', "Link ka URL pata"],
+      ["src", "attr", 'src=""', "Image/video ka source"],
+      ["alt", "attr", 'alt=""', "Image na khule to text"],
+      ["target", "attr", 'target="_blank"', "Naye tab mein kholo"],
+      ["onclick", "attr", 'onclick=""', "Click par JS chalao"],
+      ["name", "attr", 'name=""', "Form field ka naam"],
+      ["disabled", "attr", "disabled", "Button/input band karo"],
+      ["required", "attr", "required", "Bharna zaroori banao"],
+      ["title", "attr", 'title=""', "Hover tooltip text"],
+      ["rows", "attr", 'rows="4"', "Textarea ki lines"]
+    ];
+
+    const CSS_PROPS = [
+      ["background", "prop", "background: ", "Peeche ka rang ya gradient"],
+      ["background-color", "prop", "background-color: ", "Sirf background rang"],
+      ["background-image", "prop", "background-image: ", "Background image/gradient"],
+      ["background-size", "prop", "background-size: ", "Bg photo ka size"],
+      ["color", "prop", "color: ", "Text ka rang badlo"],
+      ["border", "prop", "border: ", "Chaaron taraf ki line"],
+      ["border-radius", "prop", "border-radius: ", "Kone gol karo"],
+      ["border-color", "prop", "border-color: ", "Border ka rang"],
+      ["padding", "prop", "padding: ", "Border ke andar jagah"],
+      ["padding-top", "prop", "padding-top: ", "Upar se andar jagah"],
+      ["padding-bottom", "prop", "padding-bottom: ", "Neeche se andar jagah"],
+      ["padding-left", "prop", "padding-left: ", "Baayein andar jagah"],
+      ["padding-right", "prop", "padding-right: ", "Daayein andar jagah"],
+      ["margin", "prop", "margin: ", "Border ke bahar jagah"],
+      ["margin-top", "prop", "margin-top: ", "Upar se bahar gap"],
+      ["margin-bottom", "prop", "margin-bottom: ", "Neeche se bahar gap"],
+      ["margin-left", "prop", "margin-left: ", "Baayein bahar gap"],
+      ["margin-right", "prop", "margin-right: ", "Daayein bahar gap"],
+      ["width", "prop", "width: ", "Element ki chaudai"],
+      ["height", "prop", "height: ", "Element ki unchai"],
+      ["max-width", "prop", "max-width: ", "Zyada se zyada chaudai"],
+      ["min-height", "prop", "min-height: ", "Kam se kam unchai"],
+      ["display", "prop", "display: ", "Layout type (flex/grid/block)"],
+      ["flex-direction", "prop", "flex-direction: ", "Row ya column direction"],
+      ["justify-content", "prop", "justify-content: ", "Horizontal alignment"],
+      ["align-items", "prop", "align-items: ", "Vertical alignment"],
+      ["flex-wrap", "prop", "flex-wrap: ", "Agli line mein bhejo"],
+      ["gap", "prop", "gap: ", "Items ke beech ki doori"],
+      ["grid-template-columns", "prop", "grid-template-columns: ", "Grid ke columns banao"],
+      ["place-items", "prop", "place-items: ", "Grid items center karo"],
+      ["font-size", "prop", "font-size: ", "Text ka size"],
+      ["font-weight", "prop", "font-weight: ", "Text mota/patla karo"],
+      ["font-family", "prop", "font-family: ", "Font ka style badlo"],
+      ["text-align", "prop", "text-align: ", "Text center/left/right"],
+      ["text-decoration", "prop", "text-decoration: ", "Underline hatao/lagao"],
+      ["text-transform", "prop", "text-transform: ", "CAPITAL / lowercase"],
+      ["text-shadow", "prop", "text-shadow: ", "Text ke neeche parchhai"],
+      ["letter-spacing", "prop", "letter-spacing: ", "Aksharon ke beech gap"],
+      ["line-height", "prop", "line-height: ", "Lines ke beech jagah"],
+      ["cursor", "prop", "cursor: ", "Mouse pointer style"],
+      ["box-shadow", "prop", "box-shadow: ", "Box ke neeche parchhai"],
+      ["box-sizing", "prop", "box-sizing: ", "Padding width mein jodo"],
+      ["opacity", "prop", "opacity: ", "Halka/transparent dikhao"],
+      ["position", "prop", "position: ", "Static/relative/absolute/fixed"],
+      ["top", "prop", "top: ", "Upar se distance"],
+      ["left", "prop", "left: ", "Baayein se distance"],
+      ["right", "prop", "right: ", "Daayein se distance"],
+      ["bottom", "prop", "bottom: ", "Neeche se distance"],
+      ["z-index", "prop", "z-index: ", "Kaun upar dikhega"],
+      ["overflow", "prop", "overflow: ", "Bahar nikla content roko"],
+      ["transition", "prop", "transition: ", "Smooth animation speed"],
+      ["transform", "prop", "transform: ", "Scale/rotate/move karo"],
+      ["animation", "prop", "animation: ", "Keyframe animation lagao"],
+      ["filter", "prop", "filter: ", "Blur/brightness effect"],
+      ["backdrop-filter", "prop", "backdrop-filter: ", "Glass blur effect"],
+      ["outline", "prop", "outline: ", "Focus ring line"],
+      ["white-space", "prop", "white-space: ", "Line break control"],
+      ["object-fit", "prop", "object-fit: ", "Photo box mein fit karo"],
+      ["user-select", "prop", "user-select: ", "Text copy/select roko"],
+      ["pointer-events", "prop", "pointer-events: ", "Click allow/block karo"],
+      ["visibility", "prop", "visibility: ", "Dikhao ya chhupao"],
+      ["list-style", "prop", "list-style: ", "Bullet points style"]
+    ];
+
+    const CSS_COLORS = [
+      ["red", "Laal rang", "#ff0000"],
+      ["crimson", "Gehra laal", "#dc143c"],
+      ["black", "Kaala rang", "#000000"],
+      ["white", "Safed rang", "#ffffff"],
+      ["blue", "Neela rang", "#0000ff"],
+      ["dodgerblue", "Bright neela", "#1e90ff"],
+      ["royalblue", "Shahi neela", "#4169e1"],
+      ["navy", "Gehra neela", "#000080"],
+      ["green", "Hara rang", "#008000"],
+      ["limegreen", "Chamakdar hara", "#32cd32"],
+      ["teal", "Neela-hara", "#008080"],
+      ["yellow", "Peela rang", "#ffff00"],
+      ["gold", "Sunehra rang", "#ffd700"],
+      ["orange", "Narangi rang", "#ffa500"],
+      ["purple", "Baingani rang", "#800080"],
+      ["violet", "Halka baingani", "#ee82ee"],
+      ["pink", "Gulabi rang", "#ffc0cb"],
+      ["hotpink", "Bright gulabi", "#ff69b4"],
+      ["gray", "Grey rang", "#808080"],
+      ["#0f172a", "Dark slate", "#0f172a"],
+      ["#38bdf8", "Sky blue", "#38bdf8"],
+      ["#22c55e", "Fresh green", "#22c55e"],
+      ["#ef4444", "Modern red", "#ef4444"],
+      ["#f59e0b", "Amber orange", "#f59e0b"],
+      ["#8b5cf6", "Violet glow", "#8b5cf6"],
+      ["transparent", "Aar-paar (khaali)", "transparent"]
+    ];
+
+    const CSS_VALUES = {
+      display: [
+        ["flex", "Items ek line mein"],
+        ["grid", "Rows aur columns"],
+        ["block", "Poori chaudai le"],
+        ["inline-block", "Size + ek line mein"],
+        ["inline", "Sirf text jitna"],
+        ["none", "Bilkul chhupa do"]
+      ],
+      position: [
+        ["relative", "Apni jagah se hilao"],
+        ["absolute", "Parent ke hisaab se"],
+        ["fixed", "Screen par chipka rahe"],
+        ["sticky", "Scroll par atak jaye"],
+        ["static", "Normal default"]
+      ],
+      "flex-direction": [
+        ["row", "Left se right"],
+        ["column", "Upar se neeche"],
+        ["row-reverse", "Ulta row"],
+        ["column-reverse", "Ulta column"]
+      ],
+      "justify-content": [
+        ["center", "Beech mein lao"],
+        ["space-between", "Kinaron par phailao"],
+        ["space-around", "Charon taraf barabar"],
+        ["space-evenly", "Bilkul barabar gap"],
+        ["flex-start", "Shuru mein rakho"],
+        ["flex-end", "Aakhir mein rakho"]
+      ],
+      "align-items": [
+        ["center", "Vertically center"],
+        ["flex-start", "Upar ki taraf"],
+        ["flex-end", "Neeche ki taraf"],
+        ["stretch", "Poori unchai kheecho"]
+      ],
+      "place-items": [
+        ["center", "Horizontal+Vertical center"]
+      ],
+      cursor: [
+        ["pointer", "Click wala haath"],
+        ["default", "Normal arrow"],
+        ["not-allowed", "Band/mana sign"],
+        ["grab", "Pakadne wala haath"],
+        ["text", "Text select I-beam"]
+      ],
+      "text-align": [
+        ["center", "Text beech mein"],
+        ["left", "Baayein side"],
+        ["right", "Daayein side"],
+        ["justify", "Dono taraf seedha"]
+      ],
+      "text-decoration": [
+        ["none", "Underline hatao"],
+        ["underline", "Neeche line lagao"],
+        ["line-through", "Beech se kaato"]
+      ],
+      "text-transform": [
+        ["uppercase", "SAARE CAPITAL"],
+        ["lowercase", "saare small"],
+        ["capitalize", "Pehla Akshar Bada"]
+      ],
+      "font-weight": [
+        ["400", "Normal motai"],
+        ["600", "Semi-bold"],
+        ["700", "Bold mota"],
+        ["800", "Extra bold"],
+        ["bold", "Mota text"]
+      ],
+      "font-family": [
+        ["system-ui, sans-serif", "Saaf modern font"],
+        ["monospace", "Coding wala font"],
+        ["Georgia, serif", "Classic book font"]
+      ],
+      border: [
+        ["none", "Border hata do"],
+        ["1px solid #cbd5e1", "Patli halki border"],
+        ["2px solid black", "Pakki kaali border"],
+        ["2px dashed red", "Tooti hui line"]
+      ],
+      "border-radius": [
+        ["5px", "Halke gol kone"],
+        ["12px", "Card jaise kone"],
+        ["50px", "Capsule/pill shape"],
+        ["50%", "Poora gol circle"]
+      ],
+      overflow: [
+        ["hidden", "Bahar ka kaat do"],
+        ["auto", "Zaroorat par scroll"],
+        ["scroll", "Hamesha scroll bar"],
+        ["visible", "Sab dikhao"]
+      ],
+      "box-sizing": [
+        ["border-box", "Width fix rakho"],
+        ["content-box", "Default purana"]
+      ],
+      "box-shadow": [
+        ["none", "Parchhai hatao"],
+        ["0 4px 12px rgba(0,0,0,0.18)", "Halki soft shadow"],
+        ["0 10px 25px rgba(0,0,0,0.35)", "Gehri card shadow"]
+      ],
+      transition: [
+        ["0.3s", "Fast smooth change"],
+        ["0.3s ease", "Smooth ease effect"],
+        ["all 0.25s ease", "Sab kuch smooth"]
+      ],
+      transform: [
+        ["scale(1.1)", "Thoda bada karo"],
+        ["scale(0.95)", "Thoda chhota/press"],
+        ["rotate(10deg)", "Ghumao (degree)"],
+        ["translateY(-4px)", "Upar uthao"]
+      ],
+      filter: [
+        ["blur(4px)", "Dhundhla effect"],
+        ["brightness(1.2)", "Chamkaao"],
+        ["grayscale(100%)", "Black & white"]
+      ],
+      "backdrop-filter": [
+        ["blur(10px)", "Glass frosted effect"]
+      ],
+      background: [
+        ["linear-gradient(135deg, #667eea, #764ba2)", "Purple gradient"],
+        ["linear-gradient(135deg, #ff416c, #ff4b2b)", "Red-orange gradient"],
+        ["linear-gradient(135deg, #38bdf8, #22c55e)", "Sky-green gradient"]
+      ]
+    };
+
+    const CSS_PSEUDOS = [
+      [":hover", "val", ":hover", "Mouse upar aane par"],
+      [":active", "val", ":active", "Dabate waqt (mobile best)"],
+      [":focus", "val", ":focus", "Input select hone par"],
+      [":first-child", "val", ":first-child", "Pehla element"],
+      [":last-child", "val", ":last-child", "Aakhiri element"],
+      ["::before", "val", "::before", "Content se pehle"],
+      ["::after", "val", "::after", "Content ke baad"]
+    ];
+
+    const JS_GENERAL = [
+      ["console.log", "fn", "console.log()", "Console mein print karo"],
+      ["document", "kw", "document", "Poora HTML page"],
+      ["querySelector", "fn", "document.querySelector('')", "Pehla element pakdo"],
+      ["getElementById", "fn", "document.getElementById('')", "ID se element pakdo"],
+      ["addEventListener", "fn", "addEventListener('click', () => {\n  \n})", "Event sunne wala lagao"],
+      ["const", "kw", "const ", "Fix variable (badlega nahi)"],
+      ["let", "kw", "let ", "Variable jo badal sake"],
+      ["function", "kw", "function name() {\n  \n}", "Naya function banao"],
+      ["if", "kw", "if () {\n  \n}", "Condition check karo"],
+      ["else", "kw", "else {\n  \n}", "Nahi to yeh chalao"],
+      ["for", "kw", "for (let i = 0; i < 5; i++) {\n  \n}", "Loop chalao"],
+      ["while", "kw", "while () {\n  \n}", "Jab tak sach ho chalao"],
+      ["return", "kw", "return ", "Value wapas bhejo"],
+      ["alert", "fn", "alert('')", "Popup message dikhao"],
+      ["prompt", "fn", "prompt('')", "User se input lo"],
+      ["setTimeout", "fn", "setTimeout(() => {\n  \n}, 1000)", "Delay ke baad chalao"],
+      ["setInterval", "fn", "setInterval(() => {\n  \n}, 1000)", "Baar-baar chalao"],
+      ["Math.random", "fn", "Math.random()", "0 se 1 random number"],
+      ["Math.floor", "fn", "Math.floor()", "Neeche round karo"],
+      ["JSON.stringify", "fn", "JSON.stringify()", "Object ko text banao"],
+      ["true", "kw", "true", "Sach (boolean)"],
+      ["false", "kw", "false", "Jhooth (boolean)"],
+      ["null", "kw", "null", "Khaali value"],
+      ["window", "kw", "window", "Browser window object"],
+      ["localStorage", "kw", "localStorage", "Phone mein data save"]
+    ];
+
+    const JS_MEMBERS = [
+      ["log", "fn", "log()", "Console mein print karo"],
+      ["warn", "fn", "warn()", "Peeli warning print"],
+      ["error", "fn", "error()", "Laal error print"],
+      ["clear", "fn", "clear()", "Console saaf karo"],
+      ["querySelector", "fn", "querySelector('')", "CSS selector se pakdo"],
+      ["querySelectorAll", "fn", "querySelectorAll('')", "Saare matching pakdo"],
+      ["getElementById", "fn", "getElementById('')", "ID se element lo"],
+      ["createElement", "fn", "createElement('')", "Naya HTML tag banao"],
+      ["appendChild", "fn", "appendChild()", "Andar naya tag jodo"],
+      ["addEventListener", "fn", "addEventListener('click', () => {\n  \n})", "Click/input suno"],
+      ["textContent", "prop", "textContent", "Sirf text padho/badlo"],
+      ["innerHTML", "prop", "innerHTML", "Andar ka HTML badlo"],
+      ["style", "prop", "style.", "Inline CSS badlo"],
+      ["classList", "prop", "classList.", "Class add/remove/toggle"],
+      ["toggle", "fn", "toggle('')", "On/Off class switch"],
+      ["add", "fn", "add('')", "Nayi class jodo"],
+      ["remove", "fn", "remove('')", "Class hatao"],
+      ["value", "prop", "value", "Input box ki value"],
+      ["push", "fn", "push()", "List ke end mein jodo"],
+      ["pop", "fn", "pop()", "Aakhiri item hatao"],
+      ["forEach", "fn", "forEach((item) => {\n  \n})", "Har item par loop"],
+      ["map", "fn", "map((item) => item)", "Har item badal kar list"],
+      ["filter", "fn", "filter((item) => )", "Chhan kar naya array"],
+      ["includes", "fn", "includes()", "Check karo andar hai?"],
+      ["length", "prop", "length", "Kitne items/akshar"],
+      ["toLowerCase", "fn", "toLowerCase()", "Sab small letters"],
+      ["toUpperCase", "fn", "toUpperCase()", "Sab CAPITAL letters"],
+      ["trim", "fn", "trim()", "Side ke space hatao"],
+      ["split", "fn", "split('')", "Text ko array mein todo"],
+      ["join", "fn", "join('')", "Array ko text jodo"],
+      ["random", "fn", "random()", "Random number (0–1)"],
+      ["floor", "fn", "floor()", "Neeche round karo"],
+      ["round", "fn", "round()", "Nearest round karo"],
+      ["background", "prop", "background", "CSS background badlo"],
+      ["color", "prop", "color", "CSS text color badlo"],
+      ["display", "prop", "display", "CSS show/hide badlo"]
+    ];
+
+    /* =========================
+       3. State & DOM Refs
+    ========================= */
+    const STORAGE_KEY = "live_playground_vscode_v1";
+    const els = {
+      html: document.documentElement,
+      workspace: document.getElementById("workspace"),
+      tabs: Array.from(document.querySelectorAll(".tab")),
+      presetSelect: document.getElementById("preset-select"),
+      autoBtn: document.getElementById("auto-btn"),
+      layoutBtn: document.getElementById("layout-btn"),
+      themeBtn: document.getElementById("theme-btn"),
+      resetBtn: document.getElementById("reset-btn"),
+      downloadBtn: document.getElementById("download-btn"),
+      refreshBtn: document.getElementById("refresh-btn"),
+      suggestTrigger: document.getElementById("suggest-trigger"),
+      chipsBar: document.getElementById("chips-bar"),
+      tipBanner: document.getElementById("tip-banner"),
+      tipText: document.getElementById("tip-text"),
+      tipClose: document.getElementById("tip-close"),
+      gutter: document.getElementById("gutter"),
+      codeArea: document.getElementById("code-area"),
+      highlight: document.getElementById("highlight"),
+      hlCode: document.getElementById("hl-code"),
+      input: document.getElementById("code-input"),
+      popup: document.getElementById("suggest-popup"),
+      mobileBar: document.getElementById("mobile-suggest-bar"),
+      iframe: document.getElementById("preview-frame"),
+      consoleStrip: document.getElementById("console-strip"),
+      consoleToggle: document.getElementById("console-toggle"),
+      consoleClear: document.getElementById("console-clear"),
+      consoleArrow: document.getElementById("console-arrow"),
+      consoleCount: document.getElementById("console-count"),
+      consoleBody: document.getElementById("console-body"),
+      cursorInfo: document.getElementById("cursor-info"),
+      saveStatus: document.getElementById("save-status")
+    };
+
+    const state = {
+      activeTab: "css",
+      preset: "button",
+      code: { ...PRESETS.button },
+      autoSuggest: true,
+      theme: "dark",
+      layout: window.innerWidth >= 768 ? "split" : "stacked",
+      suggestions: [],
+      selectedIndex: 0,
+      replaceStart: 0,
+      replaceEnd: 0,
+      prefix: "",
+      logCount: 0,
+      previewTimer: null,
+      saveTimer: null
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed.code && typeof parsed.code.html === "string" && typeof parsed.code.css === "string" && typeof parsed.code.js === "string") {
+          state.code = parsed.code;
+        }
+        if (parsed.preset && PRESETS[parsed.preset]) state.preset = parsed.preset;
+        if (parsed.theme === "light" || parsed.theme === "dark") state.theme = parsed.theme;
+        if (parsed.layout === "split" || parsed.layout === "stacked") state.layout = parsed.layout;
+        if (typeof parsed.autoSuggest === "boolean") state.autoSuggest = parsed.autoSuggest;
+        if (parsed.activeTab && ["html", "css", "js"].includes(parsed.activeTab)) state.activeTab = parsed.activeTab;
+      } catch (e) {}
+    }
+
+    function saveState() {
+      clearTimeout(state.saveTimer);
+      els.saveStatus.textContent = "Saving...";
+      state.saveTimer = setTimeout(() => {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            code: state.code,
+            preset: state.preset,
+            theme: state.theme,
+            layout: state.layout,
+            autoSuggest: state.autoSuggest,
+            activeTab: state.activeTab
+          }));
+          els.saveStatus.textContent = "Saved locally";
+        } catch (e) {
+          els.saveStatus.textContent = "Not saved";
+        }
+      }, 250);
+    }
+
+    /* =========================
+       4. Syntax Highlighting
+    ========================= */
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function highlightHTML(code) {
+      let out = "";
+      let i = 0;
+      const len = code.length;
+      while (i < len) {
+        if (code.startsWith("<!--", i)) {
+          const end = code.indexOf("-->", i + 4);
+          const stop = end === -1 ? len : end + 3;
+          out += `<span class="tok-com">${escapeHtml(code.slice(i, stop))}</span>`;
+          i = stop;
+        } else if (code[i] === "<") {
+          const gt = code.indexOf(">", i + 1);
+          if (gt === -1) {
+            out += escapeHtml(code.slice(i));
+            break;
+          }
+          const rawTag = code.slice(i, gt + 1);
+          const inner = rawTag.slice(1, -1);
+          const m = inner.match(/^(\/?[\w!-]+)([\s\S]*?)(\/?)$/);
+          if (!m) {
+            out += `<span class="tok-tag">${escapeHtml(rawTag)}</span>`;
+          } else {
+            const namePart = m[1];
+            const rest = m[2];
+            const selfClose = m[3];
+            const attrsHtml = rest.replace(
+              /([a-zA-Z_:][\w:.-]*)(\s*=\s*)("[^"]*"|'[^']*'|[^\s"'=<>`]+)/g,
+              (match, k, eq, v) => `<span class="tok-attr">${escapeHtml(k)}</span><span class="tok-punc">${escapeHtml(eq)}</span><span class="tok-str">${escapeHtml(v)}</span>`
+            );
+            out += `<span class="tok-punc">&lt;</span><span class="tok-tag">${escapeHtml(namePart)}</span>${attrsHtml}<span class="tok-punc">${escapeHtml(selfClose)}&gt;</span>`;
+          }
+          i = gt + 1;
+        } else {
+          const next = code.indexOf("<", i);
+          const stop = next === -1 ? len : next;
+          out += escapeHtml(code.slice(i, stop));
+          i = stop;
+        }
+      }
+      return out;
+    }
+
+    function highlightCSS(code) {
+      const tokens = [];
+      let i = 0;
+      const len = code.length;
+      while (i < len) {
+        if (code.startsWith("/*", i)) {
+          const end = code.indexOf("*/", i + 2);
+          const stop = end === -1 ? len : end + 2;
+          tokens.push(`<span class="tok-com">${escapeHtml(code.slice(i, stop))}</span>`);
+          i = stop;
+        } else if (code[i] === "{") {
+          const end = code.indexOf("}", i + 1);
+          const blockStop = end === -1 ? len : end;
+          const inner = code.slice(i + 1, blockStop);
+          tokens.push(`<span class="tok-punc">{</span>`);
+          const propColored = inner.replace(
+            /(\/\*[\s\S]*?\*\/)|([\w-]+)(\s*:\s*)([^;}\n]+)(;?)/g,
+            (m, com, prop, colon, val, semi) => {
+              if (com) return `<span class="tok-com">${escapeHtml(com)}</span>`;
+              const coloredVal = escapeHtml(val).replace(
+                /(#[0-9a-fA-F]{3,8}|\b\d*\.?\d+(?:px|em|rem|%|vh|vw|s|ms|deg)?\b)/g,
+                '<span class="tok-num">$1</span>'
+              );
+              return `<span class="tok-prop">${escapeHtml(prop)}</span><span class="tok-punc">${escapeHtml(colon)}</span><span class="tok-val">${coloredVal}</span><span class="tok-punc">${escapeHtml(semi)}</span>`;
+            }
+          );
+          tokens.push(propColored);
+          if (end !== -1) {
+            tokens.push(`<span class="tok-punc">}</span>`);
+            i = end + 1;
+          } else {
+            i = len;
+          }
+        } else {
+          const nextBrace = code.indexOf("{", i);
+          const nextCom = code.indexOf("/*", i);
+          let stop = len;
+          if (nextBrace !== -1 && nextBrace < stop) stop = nextBrace;
+          if (nextCom !== -1 && nextCom < stop) stop = nextCom;
+          const seg = code.slice(i, stop);
+          tokens.push(`<span class="tok-sel">${escapeHtml(seg)}</span>`);
+          i = stop;
+        }
+      }
+      return tokens.join("");
+    }
+
+    const JS_KW_SET = new Set(["const","let","var","function","return","if","else","for","while","do","switch","case","break","continue","new","this","true","false","null","undefined","typeof","try","catch","finally","class","extends","import","export","async","await"]);
+
+    function highlightJS(code) {
+      const rx = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b\d+(?:\.\d+)?\b|\b[A-Za-z_$][\w$]*\b(?=\s*\()|\b[A-Za-z_$][\w$]*\b)/g;
+      let out = "";
+      let last = 0;
+      let m;
+      while ((m = rx.exec(code)) !== null) {
+        if (m.index > last) out += escapeHtml(code.slice(last, m.index));
+        const tok = m[0];
+        if (tok.startsWith("//") || tok.startsWith("/*")) {
+          out += `<span class="tok-com">${escapeHtml(tok)}</span>`;
+        } else if (tok.startsWith('"') || tok.startsWith("'") || tok.startsWith("`")) {
+          out += `<span class="tok-str">${escapeHtml(tok)}</span>`;
+        } else if (/^\d/.test(tok)) {
+          out += `<span class="tok-num">${escapeHtml(tok)}</span>`;
+        } else if (JS_KW_SET.has(tok)) {
+          out += `<span class="tok-kw">${escapeHtml(tok)}</span>`;
+        } else if (code[m.index + tok.length] === "(" || /^[\s]*\(/.test(code.slice(m.index + tok.length, m.index + tok.length + 2))) {
+          out += `<span class="tok-fn">${escapeHtml(tok)}</span>`;
+        } else {
+          out += escapeHtml(tok);
+        }
+        last = rx.lastIndex;
+      }
+      if (last < code.length) out += escapeHtml(code.slice(last));
+      return out;
+    }
+
+    function renderHighlight() {
+      const val = els.input.value;
+      let html = "";
+      if (state.activeTab === "html") html = highlightHTML(val);
+      else if (state.activeTab === "css") html = highlightCSS(val);
+      else html = highlightJS(val);
+      if (val.endsWith("\n")) html += "\n";
+      els.hlCode.innerHTML = html || " ";
+
+      const lines = val.split("\n").length;
+      let nums = "";
+      for (let n = 1; n <= lines; n++) nums += n + "\n";
+      els.gutter.textContent = nums;
+      syncScroll();
+      updateCursorStatus();
+    }
+
+    function syncScroll() {
+      els.highlight.scrollTop = els.input.scrollTop;
+      els.highlight.scrollLeft = els.input.scrollLeft;
+      els.gutter.scrollTop = els.input.scrollTop;
+    }
+
+    function updateCursorStatus() {
+      const pos = els.input.selectionStart || 0;
+      const before = els.input.value.slice(0, pos).split("\n");
+      els.cursorInfo.textContent = `Ln ${before.length}, Col ${before[before.length - 1].length + 1}`;
+    }
+
+    /* =========================
+       5. Preview & Console
+    ========================= */
+    function buildDoc(html, css, js, withConsoleHook) {
+      const consoleHook = withConsoleHook ? `<script>
+(function(){
+  const send = (level, args) => {
+    try {
+      const msg = Array.from(args).map(a => {
+        if (typeof a === 'object' && a !== null) {
+          try { return JSON.stringify(a); } catch(e) { return String(a); }
+        }
+        return String(a);
+      }).join(' ');
+      parent.postMessage({ type: 'pg-console', level, msg }, '*');
+    } catch(e) {}
+  };
+  const ol = console.log, ow = console.warn, oe = console.error;
+  console.log = function(){ send('log', arguments); ol.apply(console, arguments); };
+  console.warn = function(){ send('warn', arguments); ow.apply(console, arguments); };
+  console.error = function(){ send('error', arguments); oe.apply(console, arguments); };
+  window.addEventListener('error', function(e){
+    send('error', [e.message + (e.lineno ? ' (Line ' + e.lineno + ')' : '')]);
+  });
+})();
+<\/script>` : "";
+
+      const wrappedJs = withConsoleHook
+        ? `<script>\ntry {\n${js}\n} catch (err) { console.error(err.message); }\n<\/script>`
+        : `<script>\n${js}\n<\/script>`;
+
+      return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Design</title>
+  <style>\n${css}\n  </style>
+  ${consoleHook}
+</head>
+<body>
+${html}
+${wrappedJs}
+</body>
+</html>`;
+    }
+
+    function clearConsole() {
+      state.logCount = 0;
+      els.consoleCount.textContent = "0";
+      els.consoleBody.innerHTML = `<div class="log-empty">JS ka console.log() yahan dikhega.</div>`;
+    }
+
+    function appendLog(level, msg) {
+      if (state.logCount === 0) els.consoleBody.innerHTML = "";
+      state.logCount++;
+      els.consoleCount.textContent = String(state.logCount);
+      const div = document.createElement("div");
+      div.className = "log-line " + (level || "log");
+      div.textContent = (level === "error" ? "✖ " : level === "warn" ? "⚠ " : "› ") + msg;
+      els.consoleBody.appendChild(div);
+      els.consoleBody.scrollTop = els.consoleBody.scrollHeight;
+      if (level === "error") {
+        els.consoleStrip.classList.remove("collapsed");
+        els.consoleArrow.textContent = "▼";
+      }
+    }
+
+    function updatePreview(immediate = false) {
+      clearTimeout(state.previewTimer);
+      const run = () => {
+        clearConsole();
+        els.iframe.srcdoc = buildDoc(state.code.html, state.code.css, state.code.js, true);
+      };
+      if (immediate) run();
+      else state.previewTimer = setTimeout(run, 180);
+    }
+
+    window.addEventListener("message", (e) => {
+      if (!e.data || e.data.type !== "pg-console") return;
+      if (e.source !== els.iframe.contentWindow) return;
+      appendLog(e.data.level, e.data.msg);
+    });
+
+    /* =========================
+       6. IntelliSense Engine
+    ========================= */
+    function getContextSuggestions(tab, text, pos, force) {
+      const before = text.slice(0, pos);
+      let items = [];
+      let prefix = "";
+      let replaceStart = pos;
+
+      if (tab === "html") {
+        const tagMatch = before.match(/<([a-zA-Z!][\w-]*)$/);
+        const attrMatch = before.match(/<[a-zA-Z][\w-]*[^>]*\s([a-zA-Z-]*)$/);
+        const wordMatch = before.match(/([a-zA-Z!][\w-]*)$/);
+
+        if (tagMatch) {
+          prefix = tagMatch[1].toLowerCase();
+          replaceStart = pos - tagMatch[1].length - 1;
+          items = HTML_TAGS
+            .filter(t => t[0].toLowerCase().startsWith(prefix))
+            .map(([label, kind, insert, desc]) => ({ label, kind, insert, desc }));
+        } else if (attrMatch) {
+          prefix = attrMatch[1].toLowerCase();
+          replaceStart = pos - attrMatch[1].length;
+          items = HTML_ATTRS
+            .filter(a => a[0].toLowerCase().startsWith(prefix))
+            .map(([label, kind, insert, desc]) => ({ label, kind, insert, desc }));
+        } else if (wordMatch) {
+          prefix = wordMatch[1].toLowerCase();
+          replaceStart = pos - wordMatch[1].length;
+          items = HTML_TAGS
+            .filter(t => t[0].toLowerCase().startsWith(prefix))
+            .map(([label, kind, insert, desc]) => ({ label, kind, insert, desc }));
+        } else if (force) {
+          items = HTML_TAGS.slice(0, 14).map(([label, kind, insert, desc]) => ({ label, kind, insert, desc }));
+        }
+      } else if (tab === "css") {
+        const openBrace = before.lastIndexOf("{");
+        const closeBrace = before.lastIndexOf("}");
+        const insideBlock = openBrace > closeBrace;
+
+        if (!insideBlock) {
+          const pseudoMatch = before.match(/(:[\w-]*)$/);
+          if (pseudoMatch || force) {
+            prefix = pseudoMatch ? pseudoMatch[1].toLowerCase() : "";
+            replaceStart = pseudoMatch ? pos - pseudoMatch[1].length : pos;
+            items = CSS_PSEUDOS
+              .filter(p => p[0].startsWith(prefix))
+              .map(([label, kind, insert, desc]) => ({ label, kind, insert, desc }));
+          }
+        } else {
+          const blockSlice = before.slice(openBrace + 1);
+          const lastSemi = blockSlice.lastIndexOf(";");
+          const currentDecl = blockSlice.slice(lastSemi + 1);
+          const colonIdx = currentDecl.indexOf(":");
+
+          if (colonIdx !== -1) {
+            const propName = currentDecl.slice(0, colonIdx).trim().toLowerCase();
+            const valPart = currentDecl.slice(colonIdx + 1);
+            const valTokenMatch = valPart.match(/([#\w.-]*)$/);
+            prefix = valTokenMatch ? valTokenMatch[1].toLowerCase() : "";
+            replaceStart = pos - prefix.length;
+
+            let pool = [];
+            if (CSS_VALUES[propName]) {
+              pool = pool.concat(CSS_VALUES[propName].map(([v, d]) => ({ label: v, kind: "val", insert: v, desc: d })));
+            }
+            if (/color|background|border|shadow|outline/i.test(propName)) {
+              pool = pool.concat(CSS_COLORS.map(([v, d, sw]) => ({ label: v, kind: "val", insert: v, desc: d, swatch: sw })));
+            }
+            if (!pool.length) {
+              pool = [
+                { label: "10px", kind: "val", insert: "10px", desc: "Pixels size" },
+                { label: "20px", kind: "val", insert: "20px", desc: "Pixels size" },
+                { label: "100%", kind: "val", insert: "100%", desc: "Poori jagah" },
+                { label: "auto", kind: "val", insert: "auto", desc: "Apne aap set" },
+                { label: "none", kind: "val", insert: "none", desc: "Kuch nahi / hatao" },
+                { label: "center", kind: "val", insert: "center", desc: "Beech mein" }
+              ];
+            }
+            items = pool.filter(x => x.label.toLowerCase().includes(prefix));
+          } else {
+            const propMatch = currentDecl.match(/([a-zA-Z-]*)$/);
+            prefix = propMatch ? propMatch[1].toLowerCase() : "";
+            replaceStart = pos - prefix.length;
+            if (prefix.length > 0 || force) {
+              items = CSS_PROPS
+                .filter(p => p[0].includes(prefix))
+                .sort((a, b) => (a[0].startsWith(prefix) ? -1 : 1) - (b[0].startsWith(prefix) ? -1 : 1))
+                .map(([label, kind, insert, desc]) => ({ label, kind, insert, desc }));
+            }
+          }
+        }
+      } else if (tab === "js") {
+        const memberMatch = before.match(/\.([A-Za-z_$][\w$]*)?$/);
+        if (memberMatch) {
+          prefix = (memberMatch[1] || "").toLowerCase();
+          replaceStart = pos - prefix.length;
+          items = JS_MEMBERS
+            .filter(m => m[0].toLowerCase().startsWith(prefix))
+            .map(([label, kind, insert, desc]) => ({ label, kind, insert, desc }));
+        } else {
+          const wordMatch = before.match(/([A-Za-z_$][\w$]*)$/);
+          prefix = wordMatch ? wordMatch[1].toLowerCase() : "";
+          replaceStart = pos - prefix.length;
+          if (prefix.length > 0 || force) {
+            items = JS_GENERAL
+              .filter(g => g[0].toLowerCase().includes(prefix))
+              .sort((a, b) => (a[0].toLowerCase().startsWith(prefix) ? -1 : 1) - (b[0].toLowerCase().startsWith(prefix) ? -1 : 1))
+              .map(([label, kind, insert, desc]) => ({ label, kind, insert, desc }));
+          }
+        }
+      }
+
+      return { items: items.slice(0, 18), replaceStart, replaceEnd: pos, prefix };
+    }
+
+    function highlightPrefix(label, prefix) {
+      if (!prefix) return escapeHtml(label);
+      const idx = label.toLowerCase().indexOf(prefix.toLowerCase());
+      if (idx === -1) return escapeHtml(label);
+      return (
+        escapeHtml(label.slice(0, idx)) +
+        `<span class="s-match">${escapeHtml(label.slice(idx, idx + prefix.length))}</span>` +
+        escapeHtml(label.slice(idx + prefix.length))
+      );
+    }
+
+    function closeSuggestions() {
+      state.suggestions = [];
+      els.popup.classList.remove("open");
+      els.mobileBar.classList.remove("open");
+    }
+
+    function getCaretPosition() {
+      const ta = els.input;
+      const pos = ta.selectionStart || 0;
+      const lines = ta.value.slice(0, pos).split("\n");
+      const lineIdx = lines.length - 1;
+      const col = lines[lineIdx].length;
+      const lh = parseFloat(getComputedStyle(ta).lineHeight) || 20.15;
+      const charW = 7.8;
+      let top = 14 + (lineIdx + 1) * lh - ta.scrollTop;
+      let left = 12 + col * charW - ta.scrollLeft;
+
+      const rect = els.codeArea.getBoundingClientRect();
+      const maxTop = rect.height - 190;
+      if (top > maxTop) top = Math.max(8, top - lh - 180);
+      left = Math.max(8, Math.min(left, rect.width - 330));
+      return { top, left };
+    }
+
+    function renderSuggestions() {
+      if (!state.suggestions.length) {
+        closeSuggestions();
+        return;
+      }
+
+      // Desktop popup
+      els.popup.innerHTML = "";
+      state.suggestions.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = "suggest-item" + (idx === state.selectedIndex ? " active" : "");
+        row.setAttribute("role", "option");
+
+        const badge = item.swatch
+          ? `<span class="s-swatch" style="background:${item.swatch}"></span>`
+          : `<span class="s-badge ${item.kind}">${item.kind === "snip" ? "S" : item.kind[0]}</span>`;
+
+        row.innerHTML = `<span class="s-left">${badge}<span class="s-label">${highlightPrefix(item.label, state.prefix)}</span></span><span class="s-desc">${escapeHtml(item.desc)}</span>`;
+        row.addEventListener("mousedown", (e) => {
+          e.preventDefault();
+          acceptSuggestion(idx);
+        });
+        els.popup.appendChild(row);
+      });
+
+      const coords = getCaretPosition();
+      els.popup.style.top = coords.top + "px";
+      els.popup.style.left = coords.left + "px";
+      els.popup.classList.add("open");
+
+      const activeRow = els.popup.querySelector(".suggest-item.active");
+      if (activeRow) activeRow.scrollIntoView({ block: "nearest" });
+
+      // Mobile pill bar
+      els.mobileBar.innerHTML = "";
+      state.suggestions.slice(0, 12).forEach((item, idx) => {
+        const pill = document.createElement("button");
+        pill.type = "button";
+        pill.className = "m-pill";
+        const sw = item.swatch ? `<span class="s-swatch" style="background:${item.swatch};width:11px;height:11px;"></span>` : "";
+        pill.innerHTML = `${sw}<span class="m-code">${escapeHtml(item.label)}</span><span class="m-hi">${escapeHtml(item.desc)}</span>`;
+        pill.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          acceptSuggestion(idx);
+        });
+        els.mobileBar.appendChild(pill);
+      });
+      els.mobileBar.classList.add("open");
+    }
+
+    function triggerSuggestions(force = false) {
+      if (!force && !state.autoSuggest) {
+        closeSuggestions();
+        return;
+      }
+      const res = getContextSuggestions(state.activeTab, els.input.value, els.input.selectionStart || 0, force);
+      state.suggestions = res.items;
+      state.replaceStart = res.replaceStart;
+      state.replaceEnd = res.replaceEnd;
+      state.prefix = res.prefix;
+      state.selectedIndex = 0;
+      renderSuggestions();
+    }
+
+    function acceptSuggestion(index) {
+      const item = state.suggestions[index];
+      if (!item) return;
+      const val = els.input.value;
+      const before = val.slice(0, state.replaceStart);
+      const after = val.slice(state.replaceEnd);
+      const insert = item.insert;
+
+      els.input.value = before + insert + after;
+      let caret = before.length + insert.length;
+
+      // Smart cursor positioning inside quotes/tags/parens
+      const emptyTag = insert.indexOf("></");
+      const emptyQuotes = insert.indexOf('""');
+      const emptySingle = insert.indexOf("''");
+      const emptyParens = insert.indexOf("()");
+
+      if (emptyQuotes !== -1 && state.activeTab === "html") caret = before.length + emptyQuotes + 1;
+      else if (emptySingle !== -1 && state.activeTab === "js") caret = before.length + emptySingle + 1;
+      else if (emptyTag !== -1) caret = before.length + emptyTag + 1;
+      else if (emptyParens !== -1 && state.activeTab === "js") caret = before.length + emptyParens + 1;
+
+      els.input.focus();
+      els.input.setSelectionRange(caret, caret);
+
+      state.code[state.activeTab] = els.input.value;
+      closeSuggestions();
+      renderHighlight();
+      updatePreview();
+      saveState();
+
+      // Immediately show values after inserting CSS property:
+      if (state.activeTab === "css" && insert.endsWith(": ")) {
+        setTimeout(() => triggerSuggestions(true), 20);
+      }
+    }
+
+    /* =========================
+       7. Smart Key Handling (Pairs + Indent + Nav)
+    ========================= */
+    const PAIRS = { "(": ")", "{": "}", "[": "]", '"': '"', "'": "'" };
+    const CLOSERS = new Set(Object.values(PAIRS));
+
+    els.input.addEventListener("keydown", (e) => {
+      const open = state.suggestions.length > 0 && (els.popup.classList.contains("open") || els.mobileBar.classList.contains("open"));
+
+      if (e.ctrlKey && e.code === "Space") {
+        e.preventDefault();
+        triggerSuggestions(true);
+        return;
+      }
+
+      if (open) {
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          state.selectedIndex = (state.selectedIndex + 1) % state.suggestions.length;
+          renderSuggestions();
+          return;
+        }
+        if (e.key === "ArrowUp") {
+          e.preventDefault();
+          state.selectedIndex = (state.selectedIndex - 1 + state.suggestions.length) % state.suggestions.length;
+          renderSuggestions();
+          return;
+        }
+        if (e.key === "Enter" || e.key === "Tab") {
+          e.preventDefault();
+          acceptSuggestion(state.selectedIndex);
+          return;
+        }
+        if (e.key === "Escape") {
+          e.preventDefault();
+          closeSuggestions();
+          return;
+        }
+      }
+
+      const start = els.input.selectionStart;
+      const end = els.input.selectionEnd;
+      const val = els.input.value;
+
+      if (e.key === "Tab") {
+        e.preventDefault();
+        els.input.value = val.slice(0, start) + "  " + val.slice(end);
+        els.input.setSelectionRange(start + 2, start + 2);
+        onCodeEdited();
+        return;
+      }
+
+      if (e.key === "Enter") {
+        const lineStart = val.lastIndexOf("\n", start - 1) + 1;
+        const currentLine = val.slice(lineStart, start);
+        const indent = (currentLine.match(/^\s*/) || [""])[0];
+        const prevChar = val[start - 1];
+        const nextChar = val[start];
+        e.preventDefault();
+        if (prevChar === "{" && nextChar === "}") {
+          const insertion = `\n${indent}  \n${indent}`;
+          els.input.value = val.slice(0, start) + insertion + val.slice(end);
+          els.input.setSelectionRange(start + indent.length + 3, start + indent.length + 3);
+        } else {
+          const extra = prevChar === "{" ? "  " : "";
+          const insertion = "\n" + indent + extra;
+          els.input.value = val.slice(0, start) + insertion + val.slice(end);
+          els.input.setSelectionRange(start + insertion.length, start + insertion.length);
+        }
+        onCodeEdited();
+        return;
+      }
+
+      if (start === end && PAIRS[e.key] && !(CLOSERS.has(e.key) && val[start] === e.key)) {
+        e.preventDefault();
+        const close = PAIRS[e.key];
+        els.input.value = val.slice(0, start) + e.key + close + val.slice(end);
+        els.input.setSelectionRange(start + 1, start + 1);
+        onCodeEdited();
+        return;
+      }
+
+      if (start === end && CLOSERS.has(e.key) && val[start] === e.key) {
+        e.preventDefault();
+        els.input.setSelectionRange(start + 1, start + 1);
+        return;
+      }
+
+      if (e.key === "Backspace" && start === end && start > 0 && PAIRS[val[start - 1]] === val[start]) {
+        e.preventDefault();
+        els.input.value = val.slice(0, start - 1) + val.slice(start + 1);
+        els.input.setSelectionRange(start - 1, start - 1);
+        onCodeEdited();
+      }
+    });
+
+    function onCodeEdited() {
+      state.code[state.activeTab] = els.input.value;
+      renderHighlight();
+      updatePreview();
+      saveState();
+      triggerSuggestions(false);
+    }
+
+    els.input.addEventListener("input", onCodeEdited);
+    els.input.addEventListener("scroll", () => { syncScroll(); closeSuggestions(); });
+    els.input.addEventListener("click", () => { updateCursorStatus(); closeSuggestions(); });
+    els.input.addEventListener("blur", () => { setTimeout(closeSuggestions, 120); });
+
+    /* =========================
+       8. UI Wiring
+    ========================= */
+    function switchTab(tab) {
+      state.activeTab = tab;
+      els.tabs.forEach(t => t.classList.toggle("active", t.dataset.tab === tab));
+      els.input.value = state.code[tab];
+      closeSuggestions();
+      renderHighlight();
+      saveState();
+    }
+
+    function applyThemeAndLayout() {
+      els.html.setAttribute("data-theme", state.theme);
+      els.themeBtn.textContent = state.theme === "dark" ? "🌙" : "☀️";
+      els.workspace.classList.toggle("split", state.layout === "split");
+      els.workspace.classList.toggle("stacked", state.layout === "stacked");
+      els.layoutBtn.textContent = state.layout === "split" ? "Stack" : "Split";
+      els.autoBtn.textContent = state.autoSuggest ? "Auto: ON" : "Auto: OFF";
+      els.autoBtn.classList.toggle("active-toggle", state.autoSuggest);
+      els.presetSelect.value = state.preset;
+    }
+
+    els.tabs.forEach(t => t.addEventListener("click", () => switchTab(t.dataset.tab)));
+
+    els.presetSelect.addEventListener("change", () => {
+      const p = els.presetSelect.value;
+      if (!PRESETS[p]) return;
+      state.preset = p;
+      state.code = { ...PRESETS[p] };
+      switchTab(state.activeTab);
+      updatePreview(true);
+      saveState();
+    });
+
+    els.autoBtn.addEventListener("click", () => {
+      state.autoSuggest = !state.autoSuggest;
+      applyThemeAndLayout();
+      if (!state.autoSuggest) closeSuggestions();
+      saveState();
+    });
+
+    els.layoutBtn.addEventListener("click", () => {
+      state.layout = state.layout === "split" ? "stacked" : "split";
+      applyThemeAndLayout();
+      saveState();
+    });
+
+    els.themeBtn.addEventListener("click", () => {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      applyThemeAndLayout();
+      saveState();
+    });
+
+    els.resetBtn.addEventListener("click", () => {
+      state.code = { ...PRESETS[state.preset] };
+      els.tipBanner.classList.remove("show");
+      switchTab(state.activeTab);
+      updatePreview(true);
+      saveState();
+    });
+
+    els.refreshBtn.addEventListener("click", () => updatePreview(true));
+    els.suggestTrigger.addEventListener("click", () => {
+      els.input.focus();
+      triggerSuggestions(true);
+    });
+
+    els.downloadBtn.addEventListener("click", () => {
+      const fileStr = buildDoc(state.code.html, state.code.css, state.code.js, false);
+      const blob = new Blob([fileStr], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "my-live-design.html";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
+    els.consoleToggle.addEventListener("click", (e) => {
+      if (e.target === els.consoleClear) return;
+      const collapsed = els.consoleStrip.classList.toggle("collapsed");
+      els.consoleArrow.textContent = collapsed ? "▲" : "▼";
+    });
+    els.consoleClear.addEventListener("click", (e) => {
+      e.stopPropagation();
+      clearConsole();
+    });
+
+    els.tipClose.addEventListener("click", () => els.tipBanner.classList.remove("show"));
+
+    // Tap-to-insert CSS chips
+    els.chipsBar.addEventListener("click", (e) => {
+      const btn = e.target.closest(".chip");
+      if (!btn) return;
+      const spec = TRY_CHIPS[btn.dataset.chip];
+      if (!spec) return;
+
+      let css = state.code.css;
+      const propName = spec.line.split(":")[0].trim();
+      const escapedSel = spec.selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const blockRegex = new RegExp(`(${escapedSel}\\s*\\{)([\\s\\S]*?)(\\})`, "m");
+      const match = css.match(blockRegex);
+
+      if (match) {
+        let body = match[2];
+        const propRegex = new RegExp(`(^|\\n)\\s*${propName}\\s*:[^;]*;?`, "i");
+        if (propRegex.test(body)) {
+          body = body.replace(propRegex, `$1  ${spec.line}`);
+        } else {
+          body = body.replace(/\s*$/, "") + `\n  ${spec.line}\n`;
+        }
+        css = css.replace(blockRegex, `${match[1]}${body}${match[3]}`);
+      } else {
+        css = css.trimEnd() + `\n\n${spec.selector} {\n  ${spec.line}\n}\n`;
+      }
+
+      state.code.css = css;
+      switchTab("css");
+      updatePreview(true);
+      saveState();
+
+      els.tipText.textContent = "💡 " + spec.tip;
+      els.tipBanner.classList.add("show");
+    });
+
+    // Init
+    loadState();
+    applyThemeAndLayout();
+    switchTab(state.activeTab);
+    updatePreview(true);
+  </script>
+</body>
+</html>
